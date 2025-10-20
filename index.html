@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลอยกระทงออนไลน์ - วันเพ็ญเดือนสิบสอง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="firebase.js"></script> 
+<body class="temple-bg h-full flex flex-col">
+    <!-- Moon -->
+    <div class="moon"></div>
+
+    <!-- Temple Silhouettes -->
+    <div class="temple-silhouette"></div>
+    <div class="temple-spire"></div>
+    <div class="temple-spire2"></div>
+
+    <!-- Water Surface -->
+    <div class="water-surface"></div>
+
+    <!-- Floating Lotus -->
+    <div class="floating-lotus" style="top: 70%; left: 10%;">🪷</div>
+    <div class="floating-lotus" style="top: 75%; right: 15%; animation-delay: -2s;">🪷</div>
+    <div class="floating-lotus" style="top: 80%; left: 30%; animation-delay: -4s;">🪷</div>
+
+    <!-- Candle Lights -->
+    <div class="candle-light" style="top: 20%; left: 20%;"></div>
+    <div class="candle-light" style="top: 30%; right: 25%; animation-delay: -1s;"></div>
+    <div class="candle-light" style="top: 25%; left: 55%; animation-delay: -1s;"></div>
+
+    <!-- Fireworks -->
+    <div class="fireworks"></div>
+    <div class="fireworks" style="top: 25%; right: 10%; animation-delay: -1s;"></div>
+
+    <!-- Companion Character -->
+    <div id="companion" class="companion" style="display: none;">
+        <div class="speech-bubble">
+            <p class="text-sm text-gray-800" id="companionMessage">ไม่ต้องเหงานะครับ ลอยกับลุงสมนึกก็ได้ ขอให้ปีนี้สุขใจนะครับ 🌕</p>
+        </div>
+        <div class="text-7xl">🧙‍♂️</div>
+        <div class="text-center text-white text-sm mt-2">นายสมนึก ธนเดชากุล</div>
+        <div class="text-center text-white text-sm mt-2">นายกเทศมนตรีนครนนทบุรี</div>
+    </div>
+
+    <!-- Top Header -->
+    <div class="container mx-auto px-4 py-6 relative z-10">
+        <div class="text-center">
+            <h1 class="text-4xl lg:text-6xl font-bold text-white mb-4">
+                ลอยกระทงออนไลน์
+            </h1>
+            <h2 class="text-xl lg:text-3xl text-yellow-200 mb-6">
+                วันเพ็ญเดือนสิบสอง
+            </h2>
+
+            <!-- Main Create Button -->
+            <button id="openFormBtn" class="btn-create px-8 py-4 text-white font-bold text-xl rounded-2xl shadow-lg mb-6 inline-block">
+                🪷 สร้างกระทงของคุณ 🪷
+            </button>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap justify-center gap-4 max-w-2xl mx-auto">
+                <button id="viewAllBtn" class="bg-purple-600 hover:bg-purple-700 text-white py-3 px-6 rounded-lg transition-all">
+                    ดูทั้งหมด
+                </button>
+                <button id="fireworksBtn" class="bg-orange-500 hover:bg-orange-600 text-white py-3 px-6 rounded-lg transition-all">
+                    ชมพลุ 🎆
+                </button>
+                <button id="shareFB" class="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg transition-all">
+                    แชร์ Facebook
+                </button>
+                <button id="shareLine" class="bg-green-500 hover:bg-green-600 text-white py-3 px-6 rounded-lg transition-all">
+                    แชร์ LINE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Central Floating Area -->
+    <div class="flex-1 relative z-10 flex items-end justify-center pb-8">
+        <div class="text-center text-white/70 text-xl">
+            <p class="mb-3">🌊 พื้นที่ลอยกระทง 🌊</p>
+            <p class="text-base">กระทงจะลอยผ่านบริเวณนี้</p>
+        </div>
+    </div>
+
+    <!-- Bottom Left Details -->
+    <div class="absolute bottom-8 left-8 z-10 max-w-sm">
+        <div class="bg-white/20 rounded-2xl p-6 backdrop-blur-sm">
+            <p class="text-white/90 mb-4 leading-relaxed">
+                ขอให้ทุกความทุกข์ใจลอยไปกับกระทง<br>
+                และขอให้ความสุขใหม่ ๆ มาเยือนในปีนี้<br>
+                🙏 สาธุ สาธุ สาธุ 🙏
+            </p>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white/20 rounded-lg p-3 backdrop-blur-sm text-center">
+                    <div class="text-xl font-bold text-yellow-300" id="totalKrathongs">0</div>
+                    <div class="text-white/80 text-sm">กระทงทั้งหมด</div>
+                </div>
+                <div class="bg-white/20 rounded-lg p-3 backdrop-blur-sm text-center">
+                    <div class="text-xl font-bold text-yellow-300" id="totalWishes">0</div>
+                    <div class="text-white/80 text-sm">คำอธิษฐาน</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Krathongs Container -->
+    <div id="krathongsContainer"></div>
+
+    <!-- Hidden Admin Button -->
+    <button id="adminBtn" class="fixed bottom-4 right-4 w-8 h-8 bg-gray-800 hover:bg-gray-700 text-white text-xs rounded-full opacity-30 hover:opacity-100 transition-all z-50">
+        ⚙️
+    </button>
+ <!-- Krathong Creation Form Modal -->
+    <div id="formModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="form-card rounded-2xl p-8 max-w-lg mx-4 w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">
+                    สร้างกระทงของคุณ
+                </h3>
+                <button id="closeFormBtn" class="text-gray-500 hover:text-gray-700 text-2xl">
+                    ✕
+                </button>
+            </div>
+            
+            <form id="krathongForm" class="space-y-6">
+                <!-- Name Input -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        ชื่อของคุณ
+                    </label>
+                    <input 
+                        type="text" 
+                        id="userName" 
+                        placeholder="โปรดระบุชื่อผู้ลอย เช่น ชื่อจริง / ชื่อเล่น"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all"
+                        required
+                    >
+                </div>
+                
+                <!-- Partner Input -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        ชื่อคู่ลอย (ไม่บังคับ)
+                    </label>
+                    <input 
+                        type="text" 
+                        id="partnerName" 
+                        placeholder="หากไม่มีคู่ ลุงสมนึกจะเป็นคู่ลอยให้"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all"
+                    >
+                </div>
+                
+                <!-- Wish Textarea -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        คำอธิษฐาน
+                    </label>
+                    <textarea 
+                        id="userWish" 
+                        rows="3"
+                        placeholder="ขอให้..."
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all resize-none"
+                        required
+                    ></textarea>
+                </div>
+                
+                <!-- Krathong Selection -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-4">
+                        เลือกกระทง
+                    </label>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="krathong-option bg-white rounded-lg p-4 border-2 border-gray-200 text-center" data-type="marigold">
+                            <div class="text-4xl mb-2">🌼</div>
+                            <div class="text-sm font-medium">ดอกดาวเรือง</div>
+                            <div class="text-xs text-gray-600">ความรุ่งเรือง</div>
+                        </div>
+                        <div class="krathong-option bg-white rounded-lg p-4 border-2 border-gray-200 text-center" data-type="banana">
+                            <div class="text-4xl mb-2">🍌</div>
+                            <div class="text-sm font-medium">กระทงกล้วย</div>
+                            <div class="text-xs text-gray-600">ความอุดมสมบูรณ์</div>
+                        </div>
+                        <div class="krathong-option bg-white rounded-lg p-4 border-2 border-gray-200 text-center" data-type="jasmine">
+                            <div class="text-4xl mb-2">🌸</div>
+                            <div class="text-sm font-medium">ดอกมะลิ</div>
+                            <div class="text-xs text-gray-600">ความรักบริสุทธิ์</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- ส่วนหลังบ้าน -->
+                <!-- Submit Button -->
+                <button 
+                    type="submit" 
+                    class="btn-create w-full py-4 text-white font-bold text-lg rounded-lg shadow-lg"
+                >
+                    🪷 สร้างกระทง 🪷
+                </button>
+            </form>
+        </div>
+    </div>
+    
+     <!-- Lucky Message Modal -->
+    <div id="luckyModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center">
+            <div class="text-6xl mb-4">🌟</div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">ข้อความโชคดี</h3>
+            <p id="luckyMessage" class="text-lg text-gray-600 mb-6"></p>
+            <button id="closeLucky" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-2 rounded-lg">
+                ขอบคุณ
+            </button>
+        </div>
+    </div>
+        <!-- Lucky message modal content -->
+
+    </div>
+
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4 w-full">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Admin Login</h3>
+                <button id="closeAdminLoginBtn" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+            </div>
+            
+            <form id="adminLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Password</label>
+                    <input 
+                        type="password" 
+                        id="adminPassword" 
+                        placeholder="Enter admin password"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                        required
+                    >
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+        
+        <!-- Modal content -->
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 max-w-4xl mx-4 w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-3xl font-bold text-gray-800">Admin Dashboard</h3>
+                <button id="closeAdminBtn" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="border-b border-gray-200 mb-6">
+                <nav class="flex space-x-8">
+                    <button class="admin-tab active py-2 px-1 border-b-2 border-blue-500 text-blue-600 font-medium" data-tab="krathongs">
+                        Krathong Management
+                    </button>
+                    <button class="admin-tab py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium" data-tab="companions">
+                        Companion Management
+                    </button>
+                    <button class="admin-tab py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium" data-tab="stats">
+                        Statistics
+                    </button>
+                </nav>
+            </div>
+
+         <!-- Krathong Management Tab -->
+            <div id="krathongsTab" class="admin-tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Add New Krathong -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h4 class="text-xl font-bold mb-4">Add New Krathong Type</h4>
+                        <form id="addKrathongForm" class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Krathong Image</label>
+                                <input type="file" id="krathongImage" accept="image/*" class="w-full px-4 py-2 border rounded-lg">
+                                <div class="text-sm text-gray-500 mt-1">Or use emoji:</div>
+                                <input type="text" id="krathongEmoji" placeholder="🌺" class="w-full px-4 py-2 border rounded-lg mt-1">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Name (Thai)</label>
+                                <input type="text" id="krathongName" placeholder="ดอกบัว" class="w-full px-4 py-2 border rounded-lg" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Meaning</label>
+                                <input type="text" id="krathongMeaning" placeholder="ความบริสุทธิ์" class="w-full px-4 py-2 border rounded-lg" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Type ID</label>
+                                <input type="text" id="krathongType" placeholder="lotus" class="w-full px-4 py-2 border rounded-lg" required>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg">
+                                    Add Krathong Type
+                                </button>
+                                <button type="button" id="cancelEditBtn" onclick="resetKrathongForm()" class="px-4 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg hidden">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Current Krathong Types -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h4 class="text-xl font-bold mb-4">Current Krathong Types</h4>
+                        <div id="krathongList" class="space-y-3">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+
+<!-- Companion Management Tab -->
+            <div id="companionsTab" class="admin-tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Add New Companion -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h4 class="text-xl font-bold mb-4">Add New Companion</h4>
+                        <form id="addCompanionForm" class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Companion Image</label>
+                                <input type="file" id="companionImage" accept="image/*" class="w-full px-4 py-2 border rounded-lg">
+                                <div class="text-sm text-gray-500 mt-1">Or use emoji:</div>
+                                <input type="text" id="companionEmoji" placeholder="🧙‍♂️" class="w-full px-4 py-2 border rounded-lg mt-1">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Name</label>
+                                <input type="text" id="companionName" placeholder="นายสมนึก ธนเดชากุล" class="w-full px-4 py-2 border rounded-lg" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Messages (one per line)</label>
+                                <textarea id="companionMessages" rows="4" placeholder="ไม่ต้องเหงานะครับ ลอยกับลุงสมนึกก็ได้&#10;ลุงจะเป็นคู่ลอยให้นะครับ" class="w-full px-4 py-2 border rounded-lg" required></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-lg">
+                                Add Companion
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Current Companions -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h4 class="text-xl font-bold mb-4">Current Companions</h4>
+                        <div id="companionList" class="space-y-3">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics Tab -->
+            <div id="statsTab" class="admin-tab-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-blue-50 rounded-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-blue-600" id="adminTotalKrathongs">0</div>
+                        <div class="text-blue-800">Total Krathongs</div>
+                    </div>
+                    <div class="bg-green-50 rounded-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-green-600" id="adminTotalWishes">0</div>
+                        <div class="text-green-800">Total Wishes</div>
+                    </div>
+                    <div class="bg-purple-50 rounded-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-purple-600" id="adminTotalCompanions">1</div>
+                        <div class="text-purple-800">Available Companions</div>
+                    </div>
+                </div>
+                
+                <!-- Recent Krathongs -->
+                <div class="mt-8 bg-gray-50 rounded-lg p-6">
+                    <h4 class="text-xl font-bold mb-4">Recent Krathongs</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2">Name</th>
+                                    <th class="text-left py-2">Partner</th>
+                                    <th class="text-left py-2">Wish</th>
+                                    <th class="text-left py-2">Type</th>
+                                    <th class="text-left py-2">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentKrathongsTable">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+        <!-- Admin panel content -->
+    </div>
+
+    <!-- Krathong Creation Form Modal -->
+    <div id="formModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <!-- Krathong Creation Form Modal -->
+    <div id="formModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="form-card rounded-2xl p-8 max-w-lg mx-4 w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">
+                    สร้างกระทงของคุณ
+                </h3>
+                <button id="closeFormBtn" class="text-gray-500 hover:text-gray-700 text-2xl">
+                    ✕
+                </button>
+            </div>
+            
+            <form id="krathongForm" class="space-y-6">
+                <!-- Name Input -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        ชื่อของคุณ
+                    </label>
+                    <input 
+                        type="text" 
+                        id="userName" 
+                        placeholder="โปรดระบุชื่อผู้ลอย เช่น ชื่อจริง / ชื่อเล่น"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all"
+                        required
+                    >
+                </div>
+                <form id="krathongForm" class="space-y-6">
+                <!-- Name Input -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        ชื่อของคุณ
+                    </label>
+                    <input 
+                        type="text" 
+                        id="userName" 
+                        placeholder="โปรดระบุชื่อผู้ลอย เช่น ชื่อจริง / ชื่อเล่น"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all"
+                        required
+                    >
+                </div>
+                
+                <!-- Partner Input -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        ชื่อคู่ลอย (ไม่บังคับ)
+                    </label>
+                    <input 
+                        type="text" 
+                        id="partnerName" 
+                        placeholder="หากไม่มีคู่ ลุงสมนึกจะเป็นคู่ลอยให้"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all"
+                    >
+                </div>
+                
+                <!-- Wish Textarea -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        คำอธิษฐาน
+                    </label>
+                    <textarea 
+                        id="userWish" 
+                        rows="3"
+                        placeholder="ขอให้..."
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all resize-none"
+                        required
+                    ></textarea>
+                </div>
+                
+                <!-- Krathong Selection -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-4">
+                        เลือกกระทง
+                    </label>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="krathong-option bg-white rounded-lg p-4 border-2 border-gray-200 text-center" data-type="marigold">
+                            <div class="text-4xl mb-2">🌼</div>
+                            <div class="text-sm font-medium">ดอกดาวเรือง</div>
+                            <div class="text-xs text-gray-600">ความรุ่งเรือง</div>
+                        </div>
+                        <div class="krathong-option bg-white rounded-lg p-4 border-2 border-gray-200 text-center" data-type="banana">
+                            <div class="text-4xl mb-2">🍌</div>
+                            <div class="text-sm font-medium">กระทงกล้วย</div>
+                            <div class="text-xs text-gray-600">ความอุดมสมบูรณ์</div>
+                        </div>
+                        <div class="krathong-option bg-white rounded-lg p-4 border-2 border-gray-200 text-center" data-type="jasmine">
+                            <div class="text-4xl mb-2">🌸</div>
+                            <div class="text-sm font-medium">ดอกมะลิ</div>
+                            <div class="text-xs text-gray-600">ความรักบริสุทธิ์</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <button 
+                    type="submit" 
+                    class="btn-create w-full py-4 text-white font-bold text-lg rounded-lg shadow-lg"
+                >
+                    🪷 สร้างกระทง 🪷
+                </button>
+            </form>
+        </div>
+    
+
+
+
+        
+        <!-- Form modal content -->
+         
+    </div>
+
+   
+
+    <script src="script.js"></script>
+</body>
+</html>
